@@ -140,6 +140,13 @@ export default function AddProject() {
         <button type="submit" disabled={loading || uploading} className="bg-blue-600 text-white px-4 py-2 rounded-lg w-full disabled:opacity-50">
           {loading ? 'Сохранение...' : 'Сохранить'}
         </button>
+        <button
+          type="button"
+          onClick={() => router.push('/')}
+          className="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition mt-2"
+        >
+          Отменить
+        </button>
       </form>
     </div>
   )
