@@ -1,10 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/utils/supabase/client'
 
 export default function AddProject() {
   const router = useRouter()
+  const supabase = createClient()
+  const [isChecking, setIsChecking] = useState(true)
+  
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [coverImage, setCoverImage] = useState('')
@@ -12,6 +16,19 @@ export default function AddProject() {
   const [additionalImages, setAdditionalImages] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+
+  // Проверка авторизации при загрузке страницы
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.push('/login')
+      } else {
+        setIsChecking(false)
+      }
+    }
+    checkAuth()
+  }, [router, supabase])
 
   // Загрузка обложки
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,6 +98,11 @@ export default function AddProject() {
       }
       setLoading(false)
     }
+  }
+
+  // Пока проверяем авторизацию, показываем пустой экран (чтобы не мигала форма)
+  if (isChecking) {
+    return <div className="text-center py-10">Проверка авторизации...</div>
   }
 
   return (
